@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Dashboard Report Interaktif iBox Lippo Plaza Kendari (X089) — Monitoring penjualan, performa toko, produktivitas staff, pembayaran, dan stok secara real-time." />
+  <title>iBox Lippo Plaza Kendari — Executive Sales Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <!-- Typography: Plus Jakarta Sans + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Libraries via CDN (Static GitHub Pages Ready) -->
+  <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Background Ambient Glow (Subtle Titanium/Ice Sheen) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="backdrop hidden" aria-hidden="true"></div>
+  <div id="settingsBackdrop" class="backdrop hidden" aria-hidden="true"></div>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside id="mainSidebar" class="sidebar" aria-label="Menu Navigasi Utama">
+      <div class="sidebar-brand">
+        <a href="#dashboard" class="brand-link" data-nav="dashboard">
+          <div class="brand-mark">
+            <img src="./assets/favicon.svg" alt="iBox Dashboard Logo" width="28" height="28" />
+          </div>
+          <div class="brand-text">
