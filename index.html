@@ -6,10 +6,12 @@
   <meta name="description" content="Dashboard Report Interaktif iBox Lippo Plaza Kendari (X089) — Monitoring penjualan, performa toko, produktivitas staff, pembayaran, dan stok secara real-time." />
   <title>iBox Lippo Plaza Kendari — Executive Sales Dashboard</title>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+
   <!-- Typography: Plus Jakarta Sans + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
   <!-- Libraries via CDN (Static GitHub Pages Ready) -->
   <script defer src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -17,6 +19,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -25,9 +28,11 @@
     <div class="ambient-orb orb-1"></div>
     <div class="ambient-orb orb-2"></div>
   </div>
+
   <!-- Mobile Sidebar Backdrop -->
   <div id="sidebarBackdrop" class="backdrop hidden" aria-hidden="true"></div>
   <div id="settingsBackdrop" class="backdrop hidden" aria-hidden="true"></div>
+
   <div class="app-shell">
     <!-- Left Navigation Sidebar -->
     <aside id="mainSidebar" class="sidebar" aria-label="Menu Navigasi Utama">
@@ -37,3 +42,972 @@
             <img src="./assets/favicon.svg" alt="iBox Dashboard Logo" width="28" height="28" />
           </div>
           <div class="brand-text">
+            <span class="brand-title">iBox Kendari</span>
+            <span class="brand-sub">SITE X089 · REPORT</span>
+          </div>
+        </a>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Tutup menu navigasi">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">MENU UTAMA</div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button class="nav-item active" data-section="dashboard">
+          <span class="nav-icon"><i data-lucide="layout-dashboard"></i></span>
+          <span class="nav-label">Dashboard</span>
+          <span class="nav-pill" id="navBadgeMonth">DES</span>
+        </button>
+        <button class="nav-item" data-section="performance">
+          <span class="nav-icon"><i data-lucide="trending-up"></i></span>
+          <span class="nav-label">Performance Store</span>
+        </button>
+        <button class="nav-item" data-section="staff">
+          <span class="nav-icon"><i data-lucide="users"></i></span>
+          <span class="nav-label">Staff</span>
+          <span class="nav-pill subtle" id="navBadgeStaff">5</span>
+        </button>
+        <button class="nav-item" data-section="payment">
+          <span class="nav-icon"><i data-lucide="credit-card"></i></span>
+          <span class="nav-label">Payment</span>
+          <span class="nav-dot pending" title="Menunggu data payment"></span>
+        </button>
+        <button class="nav-item" data-section="stock">
+          <span class="nav-icon"><i data-lucide="boxes"></i></span>
+          <span class="nav-label">Monitoring Stock</span>
+          <span class="nav-dot info" title="Sell-out aktif · stok on-hand siap update"></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section-label">DATA &amp; KONFIGURASI</div>
+      <div class="sidebar-actions">
+        <button class="sidebar-action-btn" id="openUploadBtnSide">
+          <i data-lucide="file-spreadsheet"></i>
+          <span>Upload Excel / CSV</span>
+        </button>
+        <button class="sidebar-action-btn" id="openSettingsBtnSide">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>Target &amp; Staff Settings</span>
+        </button>
+        <button class="sidebar-action-btn" id="exportReportBtnSide">
+          <i data-lucide="download"></i>
+          <span>Export Ringkasan CSV</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sync-card">
+          <div class="sync-card-top">
+            <span class="status-dot" id="dataStatusDot"></span>
+            <span class="sync-source" id="dataSourceLabel">Google Sheets · Default</span>
+          </div>
+          <p class="sync-meta" id="syncTimestampLabel">Data s/d 20 Des 2026</p>
+          <p class="sync-rows" id="syncRowCountLabel">5.826 transaksi · 13 Gross auto-fix</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="main-column">
+      <!-- Responsive Top Navbar -->
+      <header class="topbar" id="topbar">
+        <div class="topbar-left">
+          <button id="hamburgerBtn" class="icon-btn mobile-only" aria-label="Buka menu navigasi" aria-expanded="false">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="page-breadcrumb">
+            <span class="crumb-store">Lippo Plaza Kendari</span>
+            <span class="crumb-sep">/</span>
+            <h1 class="crumb-current" id="pageTitle">Dashboard</h1>
+          </div>
+        </div>
+
+        <!-- Global Search Bar (All website text) -->
+        <div class="global-search-wrap" id="globalSearchWrap">
+          <i data-lucide="search" class="search-icon"></i>
+          <input
+            type="search"
+            id="globalSearchInput"
+            class="global-search-input"
+            placeholder="Cari semua teks: staff, produk, kategori, remark, tanggal..."
+            autocomplete="off"
+            aria-label="Pencarian global seluruh isi dashboard"
+          />
+          <button id="clearSearchBtn" class="clear-search-btn hidden" aria-label="Bersihkan pencarian">
+            <i data-lucide="x"></i>
+          </button>
+          <kbd class="search-kbd">/</kbd>
+
+          <!-- Instant Search Results Dropdown -->
+          <div id="searchResultsPanel" class="search-results-panel hidden" role="listbox" aria-label="Hasil pencarian"></div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="topbar-right">
+          <!-- Month Filter -->
+          <div class="control-pill select-wrap" title="Pilih bulan laporan">
+            <i data-lucide="calendar" class="control-icon"></i>
+            <select id="monthSelect" aria-label="Pilih bulan laporan">
+              <option value="2026-12">Des 2026</option>
+            </select>
+          </div>
+
+          <!-- Gross / SRP Toggle -->
+          <div class="segmented-toggle" role="group" aria-label="Pilih basis perhitungan">
+            <button id="modeGrossBtn" class="seg-btn active" data-mode="gross" title="Penjualan Gross (sebelum PPN 11%)">Gross</button>
+            <button id="modeSrpBtn" class="seg-btn" data-mode="srp" title="Penjualan SRP (termasuk PPN 11%)">SRP</button>
+          </div>
+
+          <!-- Refresh / Sync Button -->
+          <button id="refreshBtn" class="btn-icon-label" title="Sinkronisasi ulang data terbaru">
+            <i data-lucide="refresh-cw" id="refreshIcon"></i>
+            <span class="hide-sm">Refresh</span>
+          </button>
+
+          <!-- Upload Excel Button -->
+          <button id="openUploadBtn" class="btn-primary" title="Upload file Excel untuk memperbarui dashboard">
+            <i data-lucide="upload"></i>
+            <span class="hide-sm">Upload Excel</span>
+          </button>
+
+          <!-- Settings Drawer Toggle -->
+          <button id="openSettingsBtn" class="icon-btn" title="Pengaturan Target Bulanan & Staff" aria-label="Buka pengaturan target bulanan dan staff">
+            <i data-lucide="settings-2"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active Search Filter Banner -->
+      <div id="activeSearchBanner" class="search-filter-banner hidden">
+        <div class="banner-left">
+          <i data-lucide="filter"></i>
+          <span>Filter aktif: <strong id="activeSearchTerm"></strong></span>
+          <span class="banner-count" id="activeSearchCount">0 hasil</span>
+        </div>
+        <button id="resetSearchBannerBtn" class="banner-clear-btn">Reset Filter</button>
+      </div>
+
+      <!-- Data Anomaly / Info Notice Banner (Dismissible) -->
+      <div id="dataNoticeBanner" class="info-notice-banner hidden">
+        <div class="notice-content">
+          <i data-lucide="info"></i>
+          <span id="dataNoticeText"></span>
+        </div>
+        <button id="dismissNoticeBtn" class="notice-close" aria-label="Tutup pemberitahuan">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Main Scrollable Viewport -->
+      <main id="mainContent" class="main-content">
+
+        <!-- ================================================================
+             SECTION 1: DASHBOARD (Executive Overview)
+        ================================================================ -->
+        <section id="section-dashboard" class="page-section active" data-section-name="Dashboard">
+          <!-- Hero Context Strip -->
+          <div class="hero-strip reveal-item">
+            <div>
+              <p class="hero-eyebrow" id="heroPeriodLabel">Periode Desember 2026 · Hari ke-20 dari 31 (Sisa 11 hari)</p>
+              <h2 class="hero-title">Ringkasan Performa <span class="text-muted">iBox Lippo Plaza Kendari</span></h2>
+            </div>
+            <div class="hero-badges">
+              <div class="metric-chip">
+                <span class="chip-label">Basis Data</span>
+                <span class="chip-value" id="heroBasisLabel">Gross (ex-PPN)</span>
+              </div>
+              <div class="metric-chip">
+                <span class="chip-label">Hari Berjalan</span>
+                <span class="chip-value mono" id="heroElapsedLabel">20 / 31</span>
+              </div>
+              <div class="metric-chip" id="heroPaceChip">
+                <span class="chip-label">Status Toko</span>
+                <span class="chip-value" id="heroStatusLabel">Evaluasi</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Executive KPI Grid -->
+          <div class="kpi-grid">
+            <article class="kpi-card motion-card reveal-item" data-searchable>
+              <div class="kpi-head">
+                <span class="kpi-label">Total MtD Sales</span>
+                <span class="kpi-icon"><i data-lucide="wallet"></i></span>
+              </div>
+              <div class="kpi-value mono" id="kpiMtdValue">Rp 0</div>
+              <div class="kpi-sub">
+                <span id="kpiMtdSub">0 POS · 0 unit terjual</span>
+                <span class="kpi-delta" id="kpiMtdDelta">-</span>
+              </div>
+              <div class="kpi-progress-track">
+                <div class="kpi-progress-bar" id="kpiMtdBar" style="width: 0%"></div>
+              </div>
+            </article>
+
+            <article class="kpi-card motion-card reveal-item" data-searchable>
+              <div class="kpi-head">
+                <span class="kpi-label">Estimasi &amp; %Est</span>
+                <span class="kpi-icon"><i data-lucide="target"></i></span>
+              </div>
+              <div class="kpi-value-row">
+                <div class="kpi-value mono" id="kpiEstValue">Rp 0</div>
+                <span class="kpi-badge" id="kpiEstPctBadge">0%</span>
+              </div>
+              <div class="kpi-sub">
+                <span id="kpiTargetSub">Target: Rp 0</span>
+                <span id="kpiEstPaceLabel">Pace harian</span>
+              </div>
+              <div class="kpi-progress-track">
+                <div class="kpi-progress-bar" id="kpiEstBar" style="width: 0%"></div>
+              </div>
+            </article>
+
+            <article class="kpi-card motion-card reveal-item" data-searchable>
+              <div class="kpi-head">
+                <span class="kpi-label">GAP ke Target</span>
+                <span class="kpi-icon"><i data-lucide="git-compare-arrows"></i></span>
+              </div>
+              <div class="kpi-value mono" id="kpiGapValue">Rp 0</div>
+              <div class="kpi-sub">
+                <span id="kpiGapSub">Kekurangan target bulanan</span>
+                <span class="kpi-delta" id="kpiGapPct">-</span>
+              </div>
+              <div class="kpi-progress-track">
+                <div class="kpi-progress-bar neutral" id="kpiGapBar" style="width: 0%"></div>
+              </div>
+            </article>
+
+            <article class="kpi-card motion-card reveal-item" data-searchable>
+              <div class="kpi-head">
+                <span class="kpi-label">Target Daily (Sisa)</span>
+                <span class="kpi-icon"><i data-lucide="gauge"></i></span>
+              </div>
+              <div class="kpi-value mono" id="kpiDailyValue">Rp 0</div>
+              <div class="kpi-sub">
+                <span id="kpiAvgDailySub">Avg MtD: Rp 0 / hari</span>
+                <span class="kpi-delta" id="kpiDailyRatio">-</span>
+              </div>
+              <div class="kpi-progress-track">
+                <div class="kpi-progress-bar accent" id="kpiDailyBar" style="width: 0%"></div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Secondary Operational Highlights + Auto Insight Card -->
+          <div class="insight-highlight-row">
+            <article class="insight-hero-card motion-card reveal-item" data-searchable>
+              <div class="insight-hero-head">
+                <div class="insight-title-group">
+                  <span class="insight-spark"><i data-lucide="sparkles"></i></span>
+                  <div>
+                    <h3>Executive Auto-Insight</h3>
+                    <p>Analisa otomatis realita MtD dibandingkan target &amp; run-rate</p>
+                  </div>
+                </div>
+                <span class="status-badge" id="execInsightBadge">Analisis</span>
+              </div>
+              <p class="insight-hero-summary" id="execInsightSummary">Memuat analisa performa toko...</p>
+              <div class="insight-bullets" id="execInsightBullets"></div>
+            </article>
+
+            <div class="mini-kpi-stack">
+              <article class="mini-kpi-card motion-card reveal-item" data-searchable>
+                <div class="mini-kpi-label">Boltech Attach Rate</div>
+                <div class="mini-kpi-row">
+                  <span class="mini-kpi-val mono" id="miniBoltechAr">0%</span>
+                  <span class="mini-kpi-meta" id="miniBoltechQty">0 / 0 device</span>
+                </div>
+              </article>
+              <article class="mini-kpi-card motion-card reveal-item" data-searchable>
+                <div class="mini-kpi-label">Basket Size (AOV)</div>
+                <div class="mini-kpi-row">
+                  <span class="mini-kpi-val mono" id="miniAovVal">Rp 0</span>
+                  <span class="mini-kpi-meta" id="miniPosCount">0 POS</span>
+                </div>
+              </article>
+              <article class="mini-kpi-card motion-card reveal-item" data-searchable>
+                <div class="mini-kpi-label">Top Performer</div>
+                <div class="mini-kpi-row">
+                  <span class="mini-kpi-val truncate" id="miniTopStaff">-</span>
+                  <span class="mini-kpi-meta mono" id="miniTopStaffVal">Rp 0</span>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 -->
+          <div class="charts-grid-2">
+            <article class="panel-card motion-card reveal-item">
+              <div class="panel-header">
+                <div>
+                  <h3>Proyeksi Kumulatif vs Pace Target</h3>
+                  <p>Akumulasi MtD harian dibandingkan garis target ideal bulan ini</p>
+                </div>
+                <div class="panel-tag mono" id="cumChartTag">MtD</div>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartCumulative"></canvas>
+              </div>
+            </article>
+
+            <article class="panel-card motion-card reveal-item">
+              <div class="panel-header">
+                <div>
+                  <h3>Kontribusi Kategori Apple &amp; Add-on</h3>
+                  <p>Proporsi penjualan per kategori produk</p>
+                </div>
+                <div class="panel-tag" id="mixChartTag">Mix %</div>
+              </div>
+              <div class="chart-box tall doughnut-wrap">
+                <canvas id="chartCategoryMix"></canvas>
+              </div>
+              <div class="legend-grid" id="categoryLegend"></div>
+            </article>
+          </div>
+
+          <!-- Charts Row 2 -->
+          <div class="charts-grid-2">
+            <article class="panel-card motion-card reveal-item">
+              <div class="panel-header">
+                <div>
+                  <h3>Tren Penjualan Harian</h3>
+                  <p>Omzet per hari vs target harian rata-rata</p>
+                </div>
+                <span class="panel-tag mono" id="dailyPeakTag">Peak: -</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartDailySales"></canvas>
+              </div>
+            </article>
+
+            <article class="panel-card motion-card reveal-item">
+              <div class="panel-header">
+                <div>
+                  <h3>Tren Bulanan 2026 (Jul – Des)</h3>
+                  <p>Perbandingan total penjualan &amp; jumlah transaksi per bulan</p>
+                </div>
+                <span class="panel-tag">6 Bulan</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartMonthlyTrend"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <!-- Summary Table with MtD, Estimasi, %Est, GAP, Target Daily, Insight -->
+          <article class="panel-card reveal-item">
+            <div class="panel-header">
+              <div>
+                <h3>Ringkasan KPI per Pillar &amp; Kategori</h3>
+                <p>Dilengkapi perhitungan otomatis MtD, Estimasi, %Estimasi, GAP, Target Daily, dan Kolom Insight</p>
+              </div>
+              <div class="table-toolbar">
+                <button class="btn-subtle" id="goToPerformanceBtn">
+                  <span>Buka Detail</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="overviewPillarTable">
+                <thead>
+                  <tr>
+                    <th>Pillar / Kategori</th>
+                    <th class="num">Target</th>
+                    <th class="num">MtD</th>
+                    <th class="num">Qty</th>
+                    <th class="num">Estimasi</th>
+                    <th class="num">%Est</th>
+                    <th class="num">GAP</th>
+                    <th class="num">Target Daily</th>
+                    <th>Insight Otomatis</th>
+                  </tr>
+                </thead>
+                <tbody id="overviewPillarBody"></tbody>
+                <tfoot id="overviewPillarFoot"></tfoot>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             SECTION 2: PERFORMANCE STORE
+        ================================================================ -->
+        <section id="section-performance" class="page-section" data-section-name="Performance Store">
+          <div class="hero-strip reveal-item">
+            <div>
+              <p class="hero-eyebrow">Analisa Mendalam · Store X089</p>
+              <h2 class="hero-title">Performance Store &amp; Pillar Breakdown</h2>
+            </div>
+            <div class="hero-badges">
+              <div class="metric-chip">
+                <span class="chip-label">Pillar Capai ≥100%</span>
+                <span class="chip-value mono" id="perfOnTrackCount">0 / 9</span>
+              </div>
+              <div class="metric-chip">
+                <span class="chip-label">Vs Bulan Lalu</span>
+                <span class="chip-value mono" id="perfVsLastMonth">-</span>
+              </div>
+              <div class="metric-chip">
+                <span class="chip-label">Total Diskon</span>
+                <span class="chip-value mono" id="perfTotalDisc">Rp 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pillar Quick Filter Chips -->
+          <div class="filter-chip-row reveal-item" id="pillarFilterRow">
+            <button class="filter-chip active" data-pillar="ALL">Semua Pillar</button>
+            <button class="filter-chip" data-pillar="iPhone">iPhone</button>
+            <button class="filter-chip" data-pillar="MacBook">MacBook</button>
+            <button class="filter-chip" data-pillar="iPad">iPad</button>
+            <button class="filter-chip" data-pillar="Watch">Watch</button>
+            <button class="filter-chip" data-pillar="Boltech">Boltech</button>
+            <button class="filter-chip" data-pillar="Medpoin">Medpoin</button>
+            <button class="filter-chip" data-pillar="Telkomsel">Telkomsel</button>
+            <button class="filter-chip" data-pillar="Indosat">Indosat</button>
+            <button class="filter-chip" data-pillar="XL">XL</button>
+          </div>
+
+          <div class="charts-grid-2">
+            <article class="panel-card motion-card reveal-item">
+              <div class="panel-header">
+                <div>
+                  <h3>%Estimasi per Pillar vs Target 100%</h3>
+                  <p>Evaluasi proyeksi akhir bulan masing-masing kategori</p>
+                </div>
+                <span class="panel-tag">Benchmark 100%</span>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartPillarPct"></canvas>
+              </div>
+            </article>
+
+            <article class="panel-card motion-card reveal-item">
+              <div class="panel-header">
+                <div>
+                  <h3>Pencapaian Staff (%Estimasi)</h3>
+                  <p>Perbandingan pace proyeksi seluruh ERO aktif</p>
+                </div>
+                <span class="panel-tag">Staff Pace</span>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartStaffPerf"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <!-- Detailed Store Transactions Table -->
+          <article class="panel-card reveal-item">
+            <div class="panel-header">
+              <div>
+                <h3>Rincian Transaksi Penjualan</h3>
+                <p id="txTableSubtitle">Menampilkan transaksi terbaru bulan aktif</p>
+              </div>
+              <div class="table-toolbar">
+                <select id="txPillarSelect" class="mini-select" aria-label="Filter pillar transaksi">
+                  <option value="ALL">Semua Pillar</option>
+                </select>
+                <select id="txStaffSelect" class="mini-select" aria-label="Filter staff transaksi">
+                  <option value="ALL">Semua Staff</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table compact" id="txTable">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>No. POS</th>
+                    <th>Staff (ERO)</th>
+                    <th>Produk / Artikel</th>
+                    <th>Pillar</th>
+                    <th class="num">Qty</th>
+                    <th class="num">Nilai</th>
+                    <th>Remark</th>
+                  </tr>
+                </thead>
+                <tbody id="txTableBody"></tbody>
+              </table>
+            </div>
+            <div class="table-pagination">
+              <span id="txPaginationInfo">0 transaksi</span>
+              <div class="pager-buttons">
+                <button id="txPrevBtn" class="btn-subtle">Sebelumnya</button>
+                <span class="mono" id="txPageNum">1</span>
+                <button id="txNextBtn" class="btn-subtle">Berikutnya</button>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             SECTION 3: STAFF (5 Active Staff + Photo Upload)
+        ================================================================ -->
+        <section id="section-staff" class="page-section" data-section-name="Staff">
+          <div class="hero-strip reveal-item">
+            <div>
+              <p class="hero-eyebrow">Team Performance &amp; Coaching</p>
+              <h2 class="hero-title">Staff <span class="text-muted">(ERO Lippo Plaza Kendari)</span></h2>
+            </div>
+            <div class="hero-actions">
+              <button class="btn-subtle" id="openStaffSettingsBtn">
+                <i data-lucide="user-cog"></i>
+                <span>Kelola Staff &amp; Bobot</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="section-hint reveal-item">
+            <i data-lucide="camera"></i>
+            Klik ikon kamera pada kartu masing-masing staff untuk menambahkan atau mengganti foto profil (tersimpan otomatis di browser Anda).
+          </p>
+
+          <!-- 5 Staff Profile Cards Grid -->
+          <div class="staff-grid" id="staffCardsGrid"></div>
+
+          <!-- Hidden shared file input for staff photo upload -->
+          <input type="file" id="staffPhotoInput" accept="image/*" class="hidden" aria-label="Upload foto staff" />
+
+          <!-- Staff Full KPI Matrix Table -->
+          <article class="panel-card reveal-item">
+            <div class="panel-header">
+              <div>
+                <h3>Tabel Lengkap Performa Staff</h3>
+                <p>Target individual berdasarkan bobot kontribusi, lengkap dengan MtD, Estimasi, %Est, GAP, Target Daily, Boltech AR, dan Insight</p>
+              </div>
+              <span class="panel-tag mono" id="staffWeightSumTag">Bobot: 100%</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="staffMatrixTable">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Nama Staff</th>
+                    <th class="num">Bobot</th>
+                    <th class="num">Target</th>
+                    <th class="num">MtD</th>
+                    <th class="num">Estimasi</th>
+                    <th class="num">%Est</th>
+                    <th class="num">GAP</th>
+                    <th class="num">Target Daily</th>
+                    <th class="num">Boltech AR</th>
+                    <th>Insight Otomatis</th>
+                  </tr>
+                </thead>
+                <tbody id="staffMatrixBody"></tbody>
+                <tfoot id="staffMatrixFoot"></tfoot>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             SECTION 4: PAYMENT (Ready for Future Update + Remark Insights)
+        ================================================================ -->
+        <section id="section-payment" class="page-section" data-section-name="Payment">
+          <div class="hero-strip reveal-item">
+            <div>
+              <p class="hero-eyebrow">Integrasi Metode Pembayaran · X089</p>
+              <h2 class="hero-title">Payment &amp; Rekap Remark Transaksi</h2>
+            </div>
+            <div class="hero-actions">
+              <button class="btn-primary" id="uploadPaymentBtn">
+                <i data-lucide="upload"></i>
+                <span>Upload Excel Payment</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Integration Status Banner -->
+          <div class="integration-card motion-card reveal-item" id="paymentIntegrationBanner">
+            <div class="integration-left">
+              <div class="integration-icon amber"><i data-lucide="clock-4"></i></div>
+              <div>
+                <h3 id="paymentStatusTitle">Data Metode Payment Siap Di-update</h3>
+                <p id="paymentStatusDesc">
+                  Sesuai konfirmasi, detail bank/EDC/QRIS/cicilan akan di-update setelah dashboard report performance selesai.
+                  Anda sudah bisa langsung meng-upload file Excel <strong>Data Payment</strong> (format X089: <code>Bank Name</code>, <code>Main Issuer Desc.</code>, <code>Amount main Issuer</code>) kapan saja melalui tombol di kanan.
+                </p>
+              </div>
+            </div>
+            <button class="btn-subtle" id="uploadPaymentBannerBtn">
+              <i data-lucide="file-up"></i>
+              <span>Pilih File Payment</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Uploaded Payment View (hidden until uploaded) -->
+          <div id="paymentLiveArea" class="hidden">
+            <div class="kpi-grid cols-3" id="paymentKpiGrid"></div>
+            <div class="charts-grid-2">
+              <article class="panel-card motion-card">
+                <div class="panel-header">
+                  <div>
+                    <h3>Distribusi Nominal per Bank / Issuer</h3>
+                    <p>Rekap dari file Data Payment yang di-upload</p>
+                  </div>
+                </div>
+                <div class="chart-box tall">
+                  <canvas id="chartPaymentBank"></canvas>
+                </div>
+              </article>
+              <article class="panel-card motion-card">
+                <div class="panel-header">
+                  <div>
+                    <h3>Ringkasan per Metode / Kategori Payment</h3>
+                    <p>Total transaksi &amp; share nilai pembayaran</p>
+                  </div>
+                </div>
+                <div class="table-scroll">
+                  <table class="data-table compact">
+                    <thead>
+                      <tr>
+                        <th>Bank / Issuer</th>
+                        <th class="num">Transaksi</th>
+                        <th class="num">Total Nilai</th>
+                        <th class="num">Share</th>
+                      </tr>
+                    </thead>
+                    <tbody id="paymentSummaryBody"></tbody>
+                  </table>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Always-Live Insights from Dashboard Remark Column -->
+          <div class="kpi-grid cols-4 reveal-item" id="remarkKpiGrid"></div>
+
+          <article class="panel-card reveal-item">
+            <div class="panel-header">
+              <div>
+                <h3>Monitor Catatan Transaksi (Kolom Remark)</h3>
+                <p>Deteksi otomatis transaksi CCLN, Redeem Point, Pre-Order, dan koreksi pembayaran/issuer dari data penjualan aktual</p>
+              </div>
+              <span class="panel-tag">Sumber: Sheet Dashboard</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>No. POS</th>
+                    <th>Staff</th>
+                    <th>Produk</th>
+                    <th>Kategori Remark</th>
+                    <th>Detail Remark</th>
+                    <th class="num">Nilai</th>
+                  </tr>
+                </thead>
+                <tbody id="remarkTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             SECTION 5: MONITORING STOCK (Sell-Out Live + Ready for On-Hand)
+        ================================================================ -->
+        <section id="section-stock" class="page-section" data-section-name="Monitoring Stock">
+          <div class="hero-strip reveal-item">
+            <div>
+              <p class="hero-eyebrow">Inventory &amp; Sell-Out Velocity</p>
+              <h2 class="hero-title">Monitoring Stock &amp; Fast-Moving SKU</h2>
+            </div>
+            <div class="hero-actions">
+              <button class="btn-primary" id="uploadStockBtn">
+                <i data-lucide="upload"></i>
+                <span>Upload Excel Stock</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="integration-card motion-card reveal-item" id="stockIntegrationBanner">
+            <div class="integration-left">
+              <div class="integration-icon blue"><i data-lucide="package-search"></i></div>
+              <div>
+                <h3 id="stockStatusTitle">Sisa Stock On-Hand Menunggu Update Excel</h3>
+                <p id="stockStatusDesc">
+                  Di bawah ini sudah aktif analisis <strong>Sell-Out Velocity &amp; Top Fast-Moving Produk</strong> dari data penjualan aktual. Upload file Excel <strong>Data Stock</strong> kapan saja untuk mengaktifkan hitungan sisa stok, <em>Days of Supply (DoS)</em>, dan peringatan stok menipis otomatis.
+                </p>
+              </div>
+            </div>
+            <button class="btn-subtle" id="uploadStockBannerBtn">
+              <i data-lucide="file-up"></i>
+              <span>Pilih File Stock</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Uploaded Stock KPIs (hidden until uploaded) -->
+          <div id="stockLiveArea" class="hidden">
+            <div class="kpi-grid cols-3" id="stockKpiGrid"></div>
+            <article class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h3>Daftar Stok On-Hand &amp; Status</h3>
+                  <p>Terintegrasi otomatis dengan sell-out harian bulan berjalan</p>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table compact">
+                  <thead>
+                    <tr>
+                      <th>Material / SKU</th>
+                      <th>Deskripsi Produk</th>
+                      <th class="num">Stok On-Hand</th>
+                      <th class="num">Terjual (MtD)</th>
+                      <th class="num">Estimasi DoS</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stockOnHandBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <div class="charts-grid-2">
+            <article class="panel-card motion-card reveal-item">
+              <div class="panel-header">
+                <div>
+                  <h3>Top 10 Produk Berdasarkan Omzet</h3>
+                  <p>SKU penyumbang revenue tertinggi pada periode terpilih</p>
+                </div>
+                <span class="panel-tag">Top Revenue</span>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartTopProducts"></canvas>
+              </div>
+            </article>
+
+            <article class="panel-card motion-card reveal-item">
+              <div class="panel-header">
+                <div>
+                  <h3>Top 10 Produk Berdasarkan Unit (Qty)</h3>
+                  <p>Produk dengan perputaran fisik tercepat (Fast Moving)</p>
+                </div>
+                <span class="panel-tag">Fast Moving</span>
+              </div>
+              <div class="chart-box tall">
+                <canvas id="chartTopQty"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel-card reveal-item">
+            <div class="panel-header">
+              <div>
+                <h3>Tabel Sell-Out Velocity Produk</h3>
+                <p>Laju penjualan harian rata-rata per SKU untuk kebutuhan perencanaan restock</p>
+              </div>
+              <span class="panel-tag mono" id="skuCountTag">0 SKU</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Produk / Tipe</th>
+                    <th>Brand</th>
+                    <th>Pillar</th>
+                    <th class="num">Qty MtD</th>
+                    <th class="num">Run-Rate / Hari</th>
+                    <th class="num">Total Nilai</th>
+                    <th>Kategori Pergerakan</th>
+                  </tr>
+                </thead>
+                <tbody id="sellOutTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- Minimal Footer -->
+        <footer class="app-footer">
+          <div class="footer-left">
+            <span>iBox Lippo Plaza Kendari (Site X089) · PT. Data Citra Mandiri</span>
+          </div>
+          <div class="footer-right">
+            <span>Powered by SheetJS · Chart.js · GSAP · Lenis</span>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================================================================
+       RIGHT SETTINGS SIDEBAR (Target Bulanan, Staff, & Sync URL)
+  ================================================================ -->
+  <aside id="settingsDrawer" class="settings-drawer" aria-label="Pengaturan Target Bulanan dan Staff" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2>Pengaturan Target &amp; Staff</h2>
+        <p>Ubah target bulanan, bobot &amp; daftar staff, atau URL sinkronisasi Google Sheet</p>
+      </div>
+      <button id="closeSettingsBtn" class="icon-btn" aria-label="Tutup panel pengaturan">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="drawer-tab active" data-tab="targets">Target Bulanan</button>
+      <button class="drawer-tab" data-tab="staffCfg">Staff &amp; Bobot</button>
+      <button class="drawer-tab" data-tab="syncCfg">Sinkronisasi</button>
+    </div>
+
+    <div class="drawer-body" id="drawerBody">
+      <!-- Tab 1: Monthly Targets -->
+      <div class="drawer-pane active" id="pane-targets">
+        <div class="form-group">
+          <label for="cfgMonthlyTarget">Target Bulanan Toko Overall (Rp)</label>
+          <input type="number" id="cfgMonthlyTarget" class="form-input mono" step="1000000" min="0" />
+          <span class="form-hint">Default dari sheet Executive: Rp 10.643.881.000 (Gross)</span>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="cfgElapsedDays">Hari Berjalan (MtD)</label>
+            <input type="number" id="cfgElapsedDays" class="form-input mono" min="0" max="31" placeholder="Auto" />
+            <span class="form-hint">Kosongkan = auto dari tanggal terakhir</span>
+          </div>
+          <div class="form-group">
+            <label for="cfgTotalDays">Total Hari Bulan</label>
+            <input type="number" id="cfgTotalDays" class="form-input mono" min="28" max="31" placeholder="Auto" />
+            <span class="form-hint">Kosongkan = otomatis kalender</span>
+          </div>
+        </div>
+
+        <div class="drawer-divider">TARGET PER PILLAR (Rp)</div>
+        <div id="pillarTargetsInputs" class="pillar-inputs-grid"></div>
+      </div>
+
+      <!-- Tab 2: Staff Config -->
+      <div class="drawer-pane" id="pane-staffCfg">
+        <div class="toggle-row">
+          <div>
+            <strong>Tampilkan Staff Non-Aktif di Laporan</strong>
+            <span>Contoh: Komang Ikawati (aktif 1–2 Des) tetap masuk angka toko</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="cfgIncludeInactive" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="drawer-divider-row">
+          <span>DAFTAR STAFF AKTIF</span>
+          <span class="weight-pill mono" id="cfgTotalWeightBadge">Total: 100%</span>
+        </div>
+
+        <div id="staffConfigList" class="staff-cfg-list"></div>
+
+        <button class="btn-subtle full-width" id="addStaffBtn">
+          <i data-lucide="user-plus"></i>
+          <span>Tambah Staff Baru</span>
+        </button>
+      </div>
+
+      <!-- Tab 3: Sync & Data Management -->
+      <div class="drawer-pane" id="pane-syncCfg">
+        <div class="form-group">
+          <label for="cfgSheetSyncUrl">URL Google Sheet CSV / Apps Script (Opsional)</label>
+          <input
+            type="url"
+            id="cfgSheetSyncUrl"
+            class="form-input"
+            placeholder="https://docs.google.com/spreadsheets/d/.../export?format=csv"
+          />
+          <span class="form-hint">
+            Isi link publikasi CSV Google Sheets (<em>File → Bagikan → Publikasikan ke web → CSV</em>) atau URL Google Apps Script agar tombol <strong>Refresh</strong> langsung menarik data live terbaru.
+          </span>
+        </div>
+
+        <div class="sync-help-box">
+          <h4>Status Penyimpanan Lokal</h4>
+          <p id="storageSummaryText">Menggunakan data default repo (`./data/dashboard-data.json`).</p>
+          <div class="btn-stack">
+            <button class="btn-subtle" id="exportConfigBtn">
+              <i data-lucide="file-json"></i>
+              <span>Export Pengaturan (.json)</span>
+            </button>
+            <button class="btn-subtle" id="importConfigBtn">
+              <i data-lucide="folder-open"></i>
+              <span>Import Pengaturan (.json)</span>
+            </button>
+            <input type="file" id="importConfigInput" accept="application/json" class="hidden" />
+            <button class="btn-danger-outline" id="resetDataBtn">
+              <i data-lucide="rotate-ccw"></i>
+              <span>Reset Data ke Default Repo</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <button class="btn-subtle" id="resetTargetDefaultsBtn">Default</button>
+      <button class="btn-primary" id="saveSettingsBtn">
+        <i data-lucide="check"></i>
+        <span>Simpan &amp; Terapkan</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================================================================
+       UPLOAD EXCEL / CSV MODAL
+  ================================================================ -->
+  <div id="uploadModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="uploadModalTitle">Upload File Excel / CSV</h2>
+          <p>Otomatis mendeteksi format Sales, Data Payment, atau Data Stock</p>
+        </div>
+        <button id="closeUploadModalBtn" class="icon-btn" aria-label="Tutup modal upload">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="upload-type-tabs">
+        <button class="upload-tab active" data-upload-type="auto">Auto-Detect</button>
+        <button class="upload-tab" data-upload-type="sales">Sales Report</button>
+        <button class="upload-tab" data-upload-type="payment">Data Payment</button>
+        <button class="upload-tab" data-upload-type="stock">Data Stock</button>
+      </div>
+
+      <div id="dropZone" class="drop-zone" tabindex="0">
+        <div class="drop-icon"><i data-lucide="cloud-upload"></i></div>
+        <h3>Tarik &amp; lepas file Excel di sini</h3>
+        <p>Mendukung format <code>.xlsx</code>, <code>.xls</code>, dan <code>.csv</code></p>
+        <button type="button" class="btn-subtle" id="browseFileBtn">Pilih File dari Perangkat</button>
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden" />
+      </div>
+
+      <div id="uploadPreview" class="upload-preview hidden">
+        <div class="preview-meta">
+          <span class="status-badge ok" id="previewTypeBadge">Sales</span>
+          <strong id="previewFileName">file.xlsx</strong>
+          <span class="mono" id="previewRowCount">0 baris</span>
+        </div>
+        <p id="previewDetails" class="preview-details"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-subtle" id="cancelUploadBtn">Batal</button>
+        <button class="btn-primary" id="applyUploadBtn" disabled>
+          <i data-lucide="check-circle-2"></i>
+          <span>Terapkan Data ke Dashboard</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Pre-cleaned Initial Data Bundle (instant offline & GitHub Pages boot) -->
+  <script src="./data/initial-data.js"></script>
+  <script defer src="./script.js"></script>
+</body>
+</html>
